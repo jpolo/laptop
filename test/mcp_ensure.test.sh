@@ -84,7 +84,7 @@ unset LAPTOP_MCP_PROVIDERS
 
 _mcp_test_setup_stubs
 rm -f "$LAPTOP_CURSOR_MCP_FILE"
-rm -rf "$(dirname "$(_mcp_test_cursor_ide_file)")"
+rm -f "$(_mcp_test_cursor_ide_file)"
 mkdir -p "$(dirname "$(_mcp_test_cursor_ide_file)")"
 
 # Cursor installs when absent: writes agent file and calls cursor --add-mcp
@@ -105,7 +105,7 @@ assert_raises "test -f '$_MCP_CURSOR_ARGS'" 1
 # --- VS Code provider ---
 
 _mcp_test_setup_stubs
-rm -rf "$(dirname "$(_mcp_test_code_ide_file)")"
+rm -f "$(_mcp_test_code_ide_file)"
 mkdir -p "$(dirname "$(_mcp_test_code_ide_file)")"
 
 # VS Code installs with type=http when absent

@@ -94,8 +94,17 @@ MISE_TEST_PACK_CALLS="$TEST_TMP_DIR/mise-pack-calls"
   laptop_package_ensure() {
     printf '%s\n' "$*"
   }
-  LAPTOP_TOOL_MANAGER="mise"
   laptop_package_ensure__pack:core
+) >"$MISE_TEST_PACK_CALLS"
+assert_raises "grep -Fx 'profile:tool-manager' '$MISE_TEST_PACK_CALLS'" 0
+
+source "$LAPTOP_HOME/lib/package/profile_tool-manager.sh"
+(
+  laptop_package_ensure() {
+    printf '%s\n' "$*"
+  }
+  LAPTOP_TOOL_MANAGER="mise"
+  laptop_package_ensure__profile:tool-manager
 ) >"$MISE_TEST_PACK_CALLS"
 assert_raises "grep -Fx 'mise --status present' '$MISE_TEST_PACK_CALLS'" 0
 assert_raises "grep -Fx 'asdf --status absent' '$MISE_TEST_PACK_CALLS'" 0
@@ -105,7 +114,7 @@ assert_raises "grep -Fx 'asdf --status absent' '$MISE_TEST_PACK_CALLS'" 0
     printf '%s\n' "$*"
   }
   LAPTOP_TOOL_MANAGER="asdf"
-  laptop_package_ensure__pack:core
+  laptop_package_ensure__profile:tool-manager
 ) >"$MISE_TEST_PACK_CALLS"
 assert_raises "grep -Fx 'asdf --status present' '$MISE_TEST_PACK_CALLS'" 0
 assert_raises "grep -Fx 'mise --status absent' '$MISE_TEST_PACK_CALLS'" 0

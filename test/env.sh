@@ -13,6 +13,11 @@ fi
 # Use isolated HOME for tests to avoid sourcing user's shell config
 _HOME_TMP=$(mktemp -d 2>/dev/null || mktemp -d -t 'laptop_home')
 export HOME="$_HOME_TMP"
+export XDG_CONFIG_HOME="$HOME/.config"
+export XDG_DATA_HOME="$HOME/.local/share"
+export XDG_CACHE_HOME="$HOME/.cache"
+export XDG_STATE_HOME="$HOME/.local/state"
+export XDG_BIN_HOME="$HOME/.local/bin"
 
 # Disable colors
 unset TERM
@@ -36,7 +41,7 @@ source "$LAPTOP_HOME/test/assert_snapshot.sh"
 # mock functions
 
 _laptop_user_state_reset() {
-  rm -rf "${LAPTOP_USER_STATE_DIR:?}"/*
+  rm -f "${LAPTOP_USER_STATE_DIR:?}/state.vars"
 }
 
 _laptop_date_now_mock() {

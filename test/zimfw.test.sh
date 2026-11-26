@@ -24,12 +24,12 @@ assert "(laptop_filter_command_exists() { printf 'zimfw'; }; laptop_disk_availab
 assert "(laptop_filter_command_exists() { printf 'zinit'; }; laptop_disk_available_space() { printf '100'; }; laptop_step_start() { printf 'start:%s\\n' \"\$1\"; }; laptop_step_eval() { printf 'eval:%s\\n' \"\$1\"; }; laptop_directory_ensure_empty() { :; }; laptop_command__cleanup_result() { :; }; laptop_self_command_touch() { :; }; laptop_command__cleanup_run)" $'start:- Cleanup zinit\neval:env zsh --login -i -c "zinit cclear; zinit delete --clean --quiet --yes"'
 
 zimfw_startup_smoke_test() {
-  local smoke_home="$TEST_TMP_DIR/zimfw-startup"
+  local smoke_home
+  smoke_home="$(mktemp -d "$TEST_TMP_DIR/zimfw-startup.XXXXXX")" || return 1
   local config_home="$smoke_home/.config"
   local data_home="$smoke_home/.local/share"
   local zim_home="$config_home/zim"
 
-  rm -rf "$smoke_home"
   mkdir -p "$config_home/zsh/init.d" "$data_home/zsh" "$zim_home" "$smoke_home/.local/state/zsh"
   cp "$LAPTOP_HOME/profile/default/resource/.zshrc" "$smoke_home/.zshrc"
   cp "$LAPTOP_HOME/profile/default/resource/.config/zim/zimrc" "$zim_home/zimrc"

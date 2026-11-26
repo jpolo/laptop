@@ -5,7 +5,9 @@
 # file list stays on stdin, arrow keys are echoed as ^[[B and never select a row.
 
 shell_exec_dir_d_steps="$TEST_TMP_DIR/shell-exec-dir-d"
-mkdir -p "$shell_exec_dir_d_steps"
+shell_exec_dir_d_home="$TEST_TMP_DIR/shell-exec-dir-d-home"
+mkdir -p "$shell_exec_dir_d_steps" "$shell_exec_dir_d_home"
+: >"$shell_exec_dir_d_home/.zshrc"
 
 cat >"$shell_exec_dir_d_steps/00-probe.zsh" <<'EOF'
 #!/usr/bin/env zsh
@@ -46,6 +48,7 @@ env["TERM"] = "xterm-256color"
 env["LAPTOP_PROFILE"] = env.get("LAPTOP_PROFILE", "default")
 env["LAPTOP_SOURCE_ALL"] = "true"
 env["LAPTOP_DEVCONTAINER"] = "false"
+env["HOME"] = env["SHELL_EXEC_DIR_D_HOME"]
 env["ZDOTDIR"] = env["HOME"]
 script = f'''
 source "{laptop}/lib/init.sh"
@@ -98,4 +101,5 @@ if not ok:
 EOF
 
 SHELL_EXEC_DIR_D_STEPS="$shell_exec_dir_d_steps" \
+  SHELL_EXEC_DIR_D_HOME="$shell_exec_dir_d_home" \
   assert_raises "/usr/bin/python3 \"$TEST_TMP_DIR/shell-exec-dir-d-loop.py\"" 0
