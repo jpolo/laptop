@@ -15,13 +15,19 @@ laptop_require "laptop_log"
 #                  interactive commands (device-code login, prompts) whose
 #                  output must stay visible. Capturing it hides the prompt
 #                  and the command looks stuck.
+#   --return-status  Return the command's exit status.
 #
 laptop_step_exec() {
   local interactive=0
+  local return_status=0
   while [[ $# -gt 0 ]]; do
     case "$1" in
     --interactive)
       interactive=1
+      shift
+      ;;
+    --return-status)
+      return_status=1
       shift
       ;;
     --)
@@ -52,5 +58,8 @@ laptop_step_exec() {
       \\n|  > $* \
       \\n|  $output"
     fi
+  fi
+  if [ "$return_status" = "1" ]; then
+    return "$exit_code"
   fi
 }

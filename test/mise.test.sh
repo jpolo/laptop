@@ -9,9 +9,67 @@ printf 'nodejs 24.18.0\npython 3.14.6\n' >"$MISE_TEST_VERSIONS"
 
 # shellcheck disable=SC2329 # invoked indirectly by laptop_mise_ensure_package
 mise() {
+  if [[ "$1" == "-C" && "$2" == "/" && "$3" == "ls" ]]; then
+    if [[ -n "${MISE_TEST_LS_ERROR:-}" ]]; then
+      echo "$MISE_TEST_LS_ERROR" >&2
+      return 2
+    fi
+    printf '%s\n' "${MISE_TEST_LS:-}"
+    return 0
+  fi
+  if [[ -n "${MISE_TEST_USE_ERROR:-}" ]]; then
+    echo "$MISE_TEST_USE_ERROR" >&2
+    return 42
+  fi
   printf '%s\n' "$*" >>"$MISE_TEST_CALLS"
 }
 
+MISE_TEST_LS='node 24.18.0 /global/config.toml 24.18.0'
+laptop_mise_ensure_package node 24.18.0 >/dev/null
+assert_raises "test ! -s '$MISE_TEST_CALLS'" 0
+
+MISE_TEST_LS='node 24.18.0 (missing) /global/config.toml 24.18.0'
+laptop_mise_ensure_package node 24.18.0 >/dev/null
+assert "tail -n 1 '$MISE_TEST_CALLS'" 'use --global node@24.18.0'
+
+MISE_TEST_LS='node 24.18.0 (lazy) /global/config.toml 24.18.0'
+: >"$MISE_TEST_CALLS"
+laptop_mise_ensure_package node 24.18.0 >/dev/null
+assert "tail -n 1 '$MISE_TEST_CALLS'" 'use --global node@24.18.0'
+
+MISE_TEST_LS='node 24.18.0 /global/config.toml 24.18.0'
+laptop_mise_ensure_package node 24.18 >/dev/null
+assert "tail -n 1 '$MISE_TEST_CALLS'" 'use --global node@24.18'
+laptop_mise_ensure_package node 24.18.0 --status absent >/dev/null
+assert "tail -n 1 '$MISE_TEST_CALLS'" 'unuse --global --no-prune node@24.18.0'
+
+: >"$MISE_TEST_CALLS"
+laptop_mise_ensure_package node 23.0.0 -s absent >/dev/null
+assert_raises "test ! -s '$MISE_TEST_CALLS'" 0
+
+MISE_TEST_LS=''
+laptop_mise_ensure_package node >/dev/null
+assert "tail -n 1 '$MISE_TEST_CALLS'" 'use --global node@latest'
+: >"$MISE_TEST_CALLS"
+laptop_mise_ensure_package node --status absent >/dev/null
+assert_raises "test ! -s '$MISE_TEST_CALLS'" 0
+
+MISE_TEST_OUTPUT="$TEST_TMP_DIR/mise-error"
+MISE_TEST_USE_ERROR='installation failed'
+laptop_mise_ensure_package node 24 >"$MISE_TEST_OUTPUT"
+MISE_TEST_STATUS=$?
+assert "echo '$MISE_TEST_STATUS'" 42
+assert_raises "grep -F 'installation failed' '$MISE_TEST_OUTPUT'" 0
+unset MISE_TEST_USE_ERROR
+
+MISE_TEST_LS_ERROR='status check failed'
+laptop_mise_ensure_package node 24 >"$MISE_TEST_OUTPUT"
+MISE_TEST_STATUS=$?
+assert "echo '$MISE_TEST_STATUS'" 1
+assert_raises "grep -F 'status check failed' '$MISE_TEST_OUTPUT'" 0
+unset MISE_TEST_LS_ERROR MISE_TEST_LS
+
+: >"$MISE_TEST_CALLS"
 laptop_mise_ensure_package_list "$MISE_TEST_VERSIONS" >/dev/null
 assert "cat '$MISE_TEST_CALLS'" $'use --global node@24.18.0\nuse --global python@3.14.6'
 

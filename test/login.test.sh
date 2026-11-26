@@ -22,3 +22,6 @@ assert_raises "laptop_step_exec --interactive -- true | grep -q 'OK'" 0
 assert_raises "laptop_step_exec --interactive -- false | grep -q FAIL" 0
 # Flags after -- reach the command and are not swallowed by option parsing.
 assert_raises "laptop_step_exec --interactive -- printf '%s\\n' --tenant | grep -q -- --tenant" 0
+assert_raises "laptop_step_exec false >/dev/null" 0
+assert_raises "laptop_step_exec --return-status false >/dev/null" 1
+assert_raises "laptop_step_exec --return-status true >/dev/null" 0
