@@ -3,6 +3,7 @@
 laptop_require "laptop_step_start_status"
 laptop_require "laptop_step_exec"
 laptop_require "laptop_step_status"
+laptop_require "laptop_log"
 
 # Ensure androidsdk package is installed
 #
@@ -14,6 +15,8 @@ laptop_require "laptop_step_status"
 #
 laptop_androidsdk_ensure_package() {
   local package="$1"
+  local android_package
+  android_package=$(printf '%s' "$package" | tr ';' '/')
   local resource_status="present"
   while [[ $# -gt 0 ]]; do
     case "$1" in
@@ -25,9 +28,21 @@ laptop_androidsdk_ensure_package() {
     esac
   done
 
-  local current_resource_status
-  current_resource_status=$(android sdk list | grep -q "$package" && echo "present" || echo "absent")
   local message="android sdk '$package'"
+  local packages
+  if ! packages=$(android sdk list "$android_package" 2>&1); then
+    laptop_step_start_status "$resource_status" "unknown" "$message"
+    laptop_step_status "fail"
+    laptop_log error "Command failed \
+      \\n|  > android sdk list $android_package \
+      \\n|  $packages"
+    return 1
+  fi
+
+  local current_resource_status="absent"
+  if printf '%s\n' "$packages" | awk -v package="$android_package" '$1 == package { found = 1 } END { exit !found }'; then
+    current_resource_status="present"
+  fi
 
   laptop_step_start_status "$resource_status" "$current_resource_status" "$message"
 
@@ -35,9 +50,9 @@ laptop_androidsdk_ensure_package() {
     laptop_step_status "ok"
   else
     if [ "$resource_status" = "present" ]; then
-      laptop_step_exec android sdk install "$package"
+      laptop_step_exec android sdk install "$android_package"
     else
-      laptop_step_exec android sdk remove "$package"
+      laptop_step_exec android sdk remove "$android_package"
     fi
   fi
 }
