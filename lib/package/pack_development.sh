@@ -4,7 +4,6 @@ laptop_require "laptop_package_ensure"
 
 laptop_package_ensure__pack:development() {
   # laptop_package_ensure "chromedriver" // DEPRECATED
-  laptop_package_ensure "docker"
   laptop_package_ensure "iterm2"
   # laptop_package_ensure "pgadmin4"
   laptop_package_ensure "dbeaver-community"
