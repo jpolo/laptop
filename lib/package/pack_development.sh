@@ -6,6 +6,11 @@ laptop_package_ensure__pack:development() {
   # laptop_package_ensure "chromedriver" // DEPRECATED
   laptop_package_ensure "iterm2"
   # laptop_package_ensure "pgadmin4"
+
+  # Container runtime and tools (i.e. Docker, Podman)
+  laptop_package_ensure "profile:container-runtime"
+  laptop_package_ensure "container"
+
   laptop_package_ensure "dbeaver-community"
   laptop_package_ensure "postman" --status absent
   laptop_package_ensure "bruno"

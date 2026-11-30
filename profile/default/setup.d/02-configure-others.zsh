@@ -11,7 +11,6 @@ if [ "$LAPTOP_DEVCONTAINER" = "false" ];then
 
   # laptop_ollama_ensure_model "qwen2.5-coder:1.5b"
  # laptop_ollama_ensure_model "nomic-embed-text"
-  laptop_package_ensure "pack:container"
 
   laptop_package_ensure "mongodb-database-tools"
 
