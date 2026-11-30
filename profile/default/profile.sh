@@ -9,7 +9,7 @@ LAPTOP_INSTALL_BREW_PACKAGE="w5s/tap/laptop"
 # shellcheck disable=SC2034
 LAPTOP_BREW_AUTOUPDATE="false"
 # Container runtime (docker-desktop, kiri, or orbstack)
-LAPTOP_CONTAINER_RUNTIME="${LAPTOP_CONTAINER_RUNTIME:-orbstack}"
+LAPTOP_CONTAINER_RUNTIME="${LAPTOP_CONTAINER_RUNTIME:-kiri}"
 
 # Handlers
 # Uncomment to override the default handler
