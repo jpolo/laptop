@@ -8,6 +8,8 @@ laptop_package_ensure__pack:development() {
   # laptop_package_ensure "pgadmin4"
 
   # Container runtime and tools (i.e. Docker, Podman)
+  laptop_package_ensure "docker"
+  laptop_package_ensure "docker-credential-helper"
   laptop_package_ensure "profile:container-runtime"
   laptop_package_ensure "container"
 
