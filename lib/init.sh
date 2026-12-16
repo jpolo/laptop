@@ -79,5 +79,5 @@ laptop_handler__login() {
 }
 
 # IMPORTANT: Load profile at the end
-# Load profile (with overrides)# Load profile (with overrides)
-laptop_profile_load
+# Load profile (with overrides)
+laptop_profile_load || return $?

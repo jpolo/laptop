@@ -98,7 +98,8 @@ returns status 0, including `false`.
 
 Guard experimental profile behavior explicitly and preserve the stable path
 when the setting is disabled. Profile setup steps are sourced, so propagate
-lookup errors with `return`:
+lookup errors with `return`. The same `return` in `profile.sh` aborts profile
+loading:
 
 ```shell
 laptop_require "laptop_self_config_get"

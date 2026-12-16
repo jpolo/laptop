@@ -13,5 +13,5 @@ laptop_profile_load() {
     laptop_die "Profile \"$LAPTOP_PROFILE\" does not exist"
   fi
   # shellcheck disable=SC1090
-  source "$profile_file"
+  source "$profile_file" || return $?
 }
